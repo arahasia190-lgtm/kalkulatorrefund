@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cek Refund</title>
+    <title>Kalkulator Refund Premium</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
@@ -99,6 +99,30 @@
         
         .animate-fade { animation: fadeEffect 0.4s ease-out forwards; }
         @keyframes fadeEffect { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Animasi Kalender */
+        @keyframes calDayPop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        .cal-day-anim { animation: calDayPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+
+        @keyframes calGridSlideRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes calGridSlideLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+        .cal-slide-right { animation: calGridSlideRight 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+        .cal-slide-left { animation: calGridSlideLeft 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+
+        @keyframes calMonthFade { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .cal-month-fade { animation: calMonthFade 0.35s ease-out; display: inline-block; }
+
+        @keyframes calRingPulse { 0% { box-shadow: 0 0 0 0 rgba(219, 39, 119, 0.5); } 70% { box-shadow: 0 0 0 8px rgba(219, 39, 119, 0); } 100% { box-shadow: 0 0 0 0 rgba(219, 39, 119, 0); } }
+        .cal-day-selected { animation: calDayPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards, calRingPulse 1s ease-out; }
+        .cal-nav-btn:active { transform: scale(0.88); }
+
+        /* Animasi Hasil Kalkulator Refund */
+        @keyframes hasilPop { 0% { transform: scale(0.85); } 55% { transform: scale(1.07); } 100% { transform: scale(1); } }
+        @keyframes hasilGlow { 0% { box-shadow: 0 0 0 0 rgba(219, 39, 119, 0.45); } 70% { box-shadow: 0 0 0 18px rgba(219, 39, 119, 0); } 100% { box-shadow: 0 0 0 0 rgba(219, 39, 119, 0); } }
+        .hasil-anim { animation: hasilPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), hasilGlow 0.9s ease-out; }
+
+        @keyframes hasilAngkaFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .hasil-angka-anim { animation: hasilAngkaFade 0.3s ease-out; }
         
         /* Menyembunyikan scrollbar bawaan pada navigasi tab mobile */
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -119,8 +143,8 @@
                     <i class="fa-solid fa-palette text-pink-500 dark:text-blue-400"></i> Pengaturan Latar
                 </button>
                 <div id="themeDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-2 z-50">
-                    <button onclick="setTheme('theme-rose')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-pink-50 dark:hover:bg-gray-700 font-semibold mb-1 flex items-center gap-2">🌸 Rose Gold (Default)</button>
-                    <button onclick="setTheme('theme-dark')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 font-semibold mb-1 flex items-center gap-2">🌙 Midnight Dark</button>
+                    <button onclick="setTheme('theme-rose')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-pink-50 dark:hover:bg-gray-700 font-semibold mb-1 flex items-center gap-2">🌸 Rose Gold</button>
+                    <button onclick="setTheme('theme-dark')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 font-semibold mb-1 flex items-center gap-2">🌙 Midnight Dark (Default)</button>
                     <button onclick="setTheme('theme-ocean')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-blue-50 dark:hover:bg-gray-700 font-semibold flex items-center gap-2">🌊 Ocean Glass</button>
                 </div>
             </div>
@@ -135,7 +159,7 @@
 
         <div id="tab-calc" class="animate-fade grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div class="lg:col-span-7 space-y-4">
-                <h2 class="text-xl font-black tracking-wide mb-4 uppercase opacity-90">KALKULATOR REFUND</h2>
+                <h2 class="text-xl font-black tracking-wide mb-4 uppercase opacity-90">KALKULATOR REFUND APLIKASI</h2>
                 
                 <div>
                     <label class="block text-xs font-bold mb-1.5 uppercase tracking-wider opacity-70">Harga Beli (Rp)</label>
@@ -154,9 +178,9 @@
                 </div>
                 <p class="text-[11px] opacity-60 font-medium italic -mt-2">Patokan: 1 bulan=25, 2 bulan=50, 3 bulan=75</p>
 
-                <div>
+                <div class="relative">
                     <label class="block text-xs font-bold mb-1.5 uppercase tracking-wider opacity-70">Service Fee</label>
-                    <select id="feeSelect" onchange="toggleFeeMode()" class="input-premium w-full rounded-xl p-3.5 text-sm cursor-pointer appearance-none bg-no-repeat bg-right">
+                    <select id="feeSelect" onchange="toggleFeeMode()" class="input-premium w-full rounded-xl p-3.5 pr-10 text-sm cursor-pointer appearance-none bg-no-repeat bg-right">
                         <option value="0.8">0.8 — pemakaian kurang dari 1 minggu</option>
                         <option value="0.7">0.7 — belum pernah claim garansi</option>
                         <option value="0.6">0.6 — sudah pernah claim garansi 1-2×</option>
@@ -164,6 +188,7 @@
                         <option value="0.4">0.4 — sudah pernah claim garansi > 3×</option>
                         <option value="custom" selected>Custom (pakai slider)</option>
                     </select>
+                    <i class="fa-solid fa-chevron-down text-xs opacity-50 absolute right-4 top-[43px] pointer-events-none"></i>
                 </div>
 
                 <div id="sliderContainer" class="bg-white/60 dark:bg-gray-800/60 p-4 rounded-xl border border-gray-200/50 dark:border-gray-700 space-y-2.5 shadow-inner">
@@ -187,9 +212,9 @@
             <div class="lg:col-span-5 flex flex-col justify-center items-center p-6 md:p-8 bg-white/40 dark:bg-gray-800/40 rounded-3xl border border-gray-200/40 dark:border-gray-700/40 shadow-sm min-h-[380px]">
                 <h3 class="text-sm font-black mb-8 tracking-widest opacity-80 text-center uppercase">HASIL REFUND</h3>
                 
-                <div class="relative w-48 h-48 rounded-full border-[10px] border-white dark:border-gray-700 shadow-lg flex items-center justify-center bg-white/70 dark:bg-gray-800/70">
+                <div id="hasilCircle" class="relative w-48 h-48 rounded-full border-[10px] border-white dark:border-gray-700 shadow-lg flex items-center justify-center bg-white/70 dark:bg-gray-800/70">
                     <div class="text-center p-2">
-                        <p id="hasilAngka" class="text-2xl font-black text-pink-600 dark:text-blue-400 tracking-tight">0%</p>
+                        <p id="hasilAngka" class="text-2xl font-black text-pink-600 dark:text-blue-400 tracking-tight">Rp 0</p>
                     </div>
                 </div>
 
@@ -216,7 +241,7 @@
                 </div>
                 <button onclick="hitungSelisih()" class="w-full bg-pink-500 hover:bg-pink-600 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-md mt-2">Hitung</button>
             </div>
-            <div class="flex flex-col justify-center items-center bg-white/40 dark:bg-gray-800/40 rounded-3xl border border-gray-200/40 p-6">
+            <div id="hasilHitungHariBox" class="flex flex-col justify-center items-center bg-white/40 dark:bg-gray-800/40 rounded-3xl border border-gray-200/40 p-6">
                 <h3 class="text-sm font-black opacity-70 mb-2 tracking-widest">HASIL</h3>
                 <p id="hasilHitungHari" class="text-5xl font-black text-pink-600 dark:text-blue-400">1 hari</p>
                 <p class="text-xs opacity-60 mt-3 text-center">Tanggal akhir setelah tanggal mulai.</p>
@@ -236,7 +261,7 @@
                 </div>
                 <button onclick="eksekusiPenanggalan()" class="w-full bg-pink-500 hover:bg-pink-600 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-md mt-2">Hitung</button>
             </div>
-            <div class="flex flex-col justify-center items-center bg-white/40 dark:bg-gray-800/40 rounded-3xl border border-gray-200/40 p-6">
+            <div id="hasilPenanggalanBoxWrap" class="flex flex-col justify-center items-center bg-white/40 dark:bg-gray-800/40 rounded-3xl border border-gray-200/40 p-6">
                 <h3 class="text-sm font-black opacity-70 mb-2 tracking-widest">HASIL</h3>
                 <p id="hasilPenanggalanBox" class="text-xs opacity-60 text-center">Isi tanggal lalu klik Hitung.</p>
             </div>
@@ -244,9 +269,9 @@
 
         <div id="tab-cal" class="hidden animate-fade">
             <div class="flex justify-between items-center mb-6">
-                <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex justify-center items-center border border-gray-200 dark:border-gray-700 hover:bg-gray-50"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                <button onclick="changeMonth(-1)" class="cal-nav-btn w-9 h-9 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex justify-center items-center border border-gray-200 dark:border-gray-700 hover:bg-gray-50 transition-transform duration-150"><i class="fa-solid fa-chevron-left text-xs"></i></button>
                 <h2 class="text-lg font-black uppercase tracking-wider" id="calMonthYear">Bulan Tahun</h2>
-                <button onclick="changeMonth(1)" class="w-9 h-9 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex justify-center items-center border border-gray-200 dark:border-gray-700 hover:bg-gray-50"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                <button onclick="changeMonth(1)" class="cal-nav-btn w-9 h-9 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex justify-center items-center border border-gray-200 dark:border-gray-700 hover:bg-gray-50 transition-transform duration-150"><i class="fa-solid fa-chevron-right text-xs"></i></button>
             </div>
             <div class="bg-white/60 dark:bg-gray-800/60 rounded-3xl border border-gray-200/50 dark:border-gray-700 p-4 md:p-6 shadow-inner">
                 <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold mb-4 opacity-70 uppercase tracking-wider">
@@ -256,10 +281,29 @@
                     </div>
                 <p class="text-[11px] opacity-50 mt-4 italic">Klik tanggal untuk memilih.</p>
             </div>
+
+            <div id="calSelectedInfo" class="hidden mt-5 bg-white/70 dark:bg-gray-800/70 border border-gray-200/50 dark:border-gray-700 rounded-2xl p-5 animate-fade">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider opacity-60">Tanggal Terpilih</p>
+                        <p id="calSelectedText" class="text-lg font-black text-pink-600 dark:text-blue-400">-</p>
+                    </div>
+                    <button onclick="batalPilihTanggal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all self-start sm:self-auto">
+                        <i class="fa-solid fa-xmark mr-1"></i>Batal
+                    </button>
+                </div>
+                <p class="text-[11px] font-bold uppercase tracking-wider opacity-60 mb-2">Gunakan tanggal ini di:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="gunakanTanggalKalender('hariMulai')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-pink-500/10 dark:bg-blue-500/10 text-pink-600 dark:text-blue-400 hover:bg-pink-500/20 dark:hover:bg-blue-500/20 transition-all">Hitung Hari — Mulai</button>
+                    <button onclick="gunakanTanggalKalender('hariAkhir')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-pink-500/10 dark:bg-blue-500/10 text-pink-600 dark:text-blue-400 hover:bg-pink-500/20 dark:hover:bg-blue-500/20 transition-all">Hitung Hari — Akhir</button>
+                    <button onclick="gunakanTanggalKalender('tglAwal')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-pink-500/10 dark:bg-blue-500/10 text-pink-600 dark:text-blue-400 hover:bg-pink-500/20 dark:hover:bg-blue-500/20 transition-all">Penanggalan — Awal</button>
+                    <button onclick="gunakanTanggalKalender('tglAkhirPenanggalan')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-pink-500/10 dark:bg-blue-500/10 text-pink-600 dark:text-blue-400 hover:bg-pink-500/20 dark:hover:bg-blue-500/20 transition-all">Penanggalan — Sampai</button>
+                </div>
+            </div>
         </div>
 
         <div class="mt-10 text-center text-[11px] font-bold opacity-40 uppercase tracking-widest">
-            © 2026 — DigitalMarket.All Rights Reserved
+            © 2026 — DigishopID. All Rights Reserved
         </div>
     </div>
 
@@ -349,13 +393,42 @@
             let potonganDiskon = nominalAwal * (diskon / 100);
             let nominalAkhir = Math.round(nominalAwal - potonganDiskon);
 
-            // Update UI hasil kalkulasi nominal rupiah
-            document.getElementById('hasilAngka').innerText = formatMataUang(nominalAkhir);
+            // Animasi lingkaran hasil: pop + glow setiap kali tombol Hitung ditekan
+            const lingkaranHasil = document.getElementById('hasilCircle');
+            lingkaranHasil.classList.remove('hasil-anim');
+            void lingkaranHasil.offsetWidth; // paksa reflow supaya animasi bisa diulang
+            lingkaranHasil.classList.add('hasil-anim');
+
+            // Animasi angka rupiah menghitung naik (count-up) dari 0 ke nominal akhir
+            animasiCountUpRupiah(nominalAkhir);
             
-            // Format rincian rill hitungan angka di bawah kotak hasil
+            // Format rincian rill hitungan angka di bawah kotak hasil (dengan fade-in)
             let rincianTeks = `Contoh: ${harga.toLocaleString('id-ID')} × ${sisa} ÷ ${total} × ${nilaiFee} ≈ ${nominalAkhir.toLocaleString('id-ID')}`;
             if(diskon > 0) rincianTeks += ` (Dipotong diskon ${diskon}%)`;
-            document.getElementById('contohHitungan').innerText = rincianTeks + " (dibulatkan).";
+            const contohEl = document.getElementById('contohHitungan');
+            contohEl.classList.remove('hasil-angka-anim');
+            void contohEl.offsetWidth;
+            contohEl.innerText = rincianTeks + " (dibulatkan).";
+            contohEl.classList.add('hasil-angka-anim');
+        }
+
+        // Menganimasikan angka hasil refund menghitung naik dari 0 sampai nilai akhir
+        function animasiCountUpRupiah(nilaiAkhir) {
+            const elHasil = document.getElementById('hasilAngka');
+            const durasi = 600; // ms
+            const waktuMulai = performance.now();
+
+            function langkahAnimasi(waktuSekarang) {
+                const progres = Math.min((waktuSekarang - waktuMulai) / durasi, 1);
+                const nilaiSaatIni = Math.round(nilaiAkhir * progres);
+                elHasil.innerText = formatMataUang(nilaiSaatIni);
+                if (progres < 1) {
+                    requestAnimationFrame(langkahAnimasi);
+                } else {
+                    elHasil.innerText = formatMataUang(nilaiAkhir);
+                }
+            }
+            requestAnimationFrame(langkahAnimasi);
         }
 
         // --- 4. SISTEM HITUNG SELISIH HARI ---
@@ -370,7 +443,15 @@
             
             const selisihWaktu = Math.abs(tglAkhir - tglAwal);
             const totalHari = Math.ceil(selisihWaktu / (1000 * 60 * 60 * 24));
-            document.getElementById('hasilHitungHari').innerText = totalHari + " hari";
+
+            // Animasi pop + glow pada kotak hasil
+            const kotakHasil = document.getElementById('hasilHitungHariBox');
+            kotakHasil.classList.remove('hasil-anim');
+            void kotakHasil.offsetWidth;
+            kotakHasil.classList.add('hasil-anim');
+
+            // Animasi angka hari menghitung naik dari 0 ke hasil akhir
+            animasiCountUpHari('hasilHitungHari', totalHari);
         }
 
         // --- 5. SISTEM PENANGGALAN TAB 3 ---
@@ -388,33 +469,116 @@
             
             document.getElementById('hasilPenanggalanBox').innerHTML = `
                 <div class="text-center">
-                    <p class="text-4xl font-black text-pink-600 dark:text-blue-400 mb-2">${totalHari} hari</p>
+                    <p id="hasilPenanggalanAngka" class="text-4xl font-black text-pink-600 dark:text-blue-400 mb-2">0 hari</p>
                     <p class="text-xs font-semibold opacity-70">Selisih dihitung: (Tanggal Akhir - Tanggal Mulai) dalam hari.</p>
                 </div>
             `;
+
+            // Animasi pop + glow pada kotak hasil
+            const kotakHasil = document.getElementById('hasilPenanggalanBoxWrap');
+            kotakHasil.classList.remove('hasil-anim');
+            void kotakHasil.offsetWidth;
+            kotakHasil.classList.add('hasil-anim');
+
+            // Animasi angka hari menghitung naik dari 0 ke hasil akhir
+            animasiCountUpHari('hasilPenanggalanAngka', totalHari);
+        }
+
+        // Menganimasikan angka jumlah hari menghitung naik dari 0 sampai nilai akhir
+        function animasiCountUpHari(idElemen, nilaiAkhir) {
+            const elHasil = document.getElementById(idElemen);
+            const durasi = 500; // ms
+            const waktuMulai = performance.now();
+
+            function langkahAnimasi(waktuSekarang) {
+                const progres = Math.min((waktuSekarang - waktuMulai) / durasi, 1);
+                const nilaiSaatIni = Math.round(nilaiAkhir * progres);
+                elHasil.innerText = nilaiSaatIni + " hari";
+                if (progres < 1) {
+                    requestAnimationFrame(langkahAnimasi);
+                } else {
+                    elHasil.innerText = nilaiAkhir + " hari";
+                }
+            }
+            requestAnimationFrame(langkahAnimasi);
         }
 
         // --- 6. IMPLEMENTASI KALENDER INTERAKTIF ---
         let penanggalanKalender = new Date();
-        function initCalendar() { generateKalenderAplikasi(); }
+        let tanggalTerpilihKalender = null; // { tahun, bulan, hari } - tanggal yang sedang diklik/dipilih user
+
+        function initCalendar() { generateKalenderAplikasi(0); }
         
         function changeMonth(arah) {
             penanggalanKalender.setMonth(penanggalanKalender.getMonth() + arah);
+            generateKalenderAplikasi(arah);
+        }
+
+        // BUG FIX: sebelumnya kotak tanggal di kalender hanya diberi style "cursor-pointer"
+        // tapi tidak ada fungsi onclick sama sekali, jadi tanggal lain tidak bisa diklik/dipilih.
+        function pilihTanggalKalender(tahun, bulan, hari) {
+            tanggalTerpilihKalender = { tahun, bulan, hari };
+            generateKalenderAplikasi();
+            tampilkanInfoTanggalTerpilih();
+        }
+
+        function batalPilihTanggal() {
+            tanggalTerpilihKalender = null;
+            document.getElementById('calSelectedInfo').classList.add('hidden');
             generateKalenderAplikasi();
         }
 
-        function generateKalenderAplikasi() {
+        function tampilkanInfoTanggalTerpilih() {
+            if (!tanggalTerpilihKalender) return;
+            const { tahun, bulan, hari } = tanggalTerpilihKalender;
+            const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            document.getElementById('calSelectedText').innerText = `${hari} ${daftarBulan[bulan]} ${tahun}`;
+            document.getElementById('calSelectedInfo').classList.remove('hidden');
+        }
+
+        // FITUR TAMBAHAN: kirim tanggal yang dipilih di kalender langsung ke form Hitung Hari / Penanggalan
+        function gunakanTanggalKalender(idInput) {
+            if (!tanggalTerpilihKalender) return;
+            const { tahun, bulan, hari } = tanggalTerpilihKalender;
+            const bulanStr = String(bulan + 1).padStart(2, '0');
+            const hariStr = String(hari).padStart(2, '0');
+            document.getElementById(idInput).value = `${tahun}-${bulanStr}-${hariStr}`;
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Tanggal Diterapkan',
+                text: `${hariStr}/${bulanStr}/${tahun} berhasil dimasukkan ke form.`,
+                confirmButtonColor: '#db2777',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        function generateKalenderAplikasi(arah = 0) {
             const tahun = penanggalanKalender.getFullYear();
             const bulan = penanggalanKalender.getMonth();
             const hariIniPenanda = new Date();
             
             const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-            document.getElementById('calMonthYear').innerText = `${daftarBulan[bulan]} ${tahun}`;
+
+            // Animasi label bulan/tahun: fade + geser turun setiap kali ganti bulan
+            const labelBulan = document.getElementById('calMonthYear');
+            labelBulan.innerText = `${daftarBulan[bulan]} ${tahun}`;
+            labelBulan.classList.remove('cal-month-fade');
+            void labelBulan.offsetWidth; // paksa reflow supaya animasi bisa diulang
+            labelBulan.classList.add('cal-month-fade');
 
             const indexHariPertama = new Date(tahun, bulan, 1).getDay();
             const jumlahHariSebulan = new Date(tahun, bulan + 1, 0).getDate();
             
             const areaGrid = document.getElementById('calendarGrid');
+
+            // Animasi geser seluruh grid: kanan saat maju bulan, kiri saat mundur bulan
+            areaGrid.classList.remove('cal-slide-right', 'cal-slide-left');
+            void areaGrid.offsetWidth;
+            if (arah === 1) areaGrid.classList.add('cal-slide-right');
+            else if (arah === -1) areaGrid.classList.add('cal-slide-left');
+
             areaGrid.innerHTML = "";
 
             // Blok kotak transparan untuk hari kosong awal bulan
@@ -425,6 +589,7 @@
             // Loop untuk merender tanggal angka sebulan penuh
             for(let i = 1; i <= jumlahHariSebulan; i++) {
                 let statusHariIni = (i === hariIniPenanda.getDate() && bulan === hariIniPenanda.getMonth() && tahun === hariIniPenanda.getFullYear());
+                let statusTerpilih = (tanggalTerpilihKalender && tanggalTerpilihKalender.hari === i && tanggalTerpilihKalender.bulan === bulan && tanggalTerpilihKalender.tahun === tahun);
                 let penandaKhususKombinasi = (i === 19 && bulan === 5 && tahun === 2026) ? "bg-pink-500 text-white shadow-md transform scale-105" : "";
                 
                 let gayaKotak = statusHariIni 
@@ -433,7 +598,11 @@
                 
                 if(penandaKhususKombinasi) gayaKotak = penandaKhususKombinasi;
 
-                areaGrid.innerHTML += `<div class="p-2.5 rounded-xl ${gayaKotak} transition-all duration-150 flex items-center justify-center cursor-pointer text-xs font-bold shadow-sm">${i}</div>`;
+                // Setiap kotak pop-in beruntun (staggered) + tanggal terpilih dapat efek ring + pulsa
+                let kelasAnimasi = statusTerpilih ? "cal-day-selected" : "cal-day-anim";
+                if(statusTerpilih) gayaKotak += " ring-4 ring-pink-500 dark:ring-blue-400 ring-offset-2 ring-offset-white dark:ring-offset-gray-800 scale-105";
+
+                areaGrid.innerHTML += `<div onclick="pilihTanggalKalender(${tahun}, ${bulan}, ${i})" style="animation-delay:${i * 12}ms" class="${kelasAnimasi} p-2.5 rounded-xl ${gayaKotak} transition-all duration-200 flex items-center justify-center cursor-pointer text-xs font-bold shadow-sm hover:scale-110 active:scale-90">${i}</div>`;
             }
         }
     </script>
