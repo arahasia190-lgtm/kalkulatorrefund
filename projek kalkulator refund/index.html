@@ -3,437 +3,1097 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Refund Premium</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <title>CekRefund — Kalkulator Refund & Utilitas Tanggal</title>
 
+    <!-- Fonts: Space Grotesk (Display), Plus Jakarta Sans (UI), JetBrains Mono (Numbers & Formulas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP 3 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            transition: background 0.5s ease, color 0.3s ease; 
-        }
-        
-        /* Variasi Tema Latar */
-        
-        body.theme-rose { 
-            background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%); 
-            background-color: #fce7f3; 
-        }
-        body.theme-dark { 
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); 
-            color: #f8fafc; 
-        }
-        body.theme-ocean { 
-            background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%); 
+        :root {
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
         }
 
-        /* Glassmorphism Premium Container */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
-        }
-        body.theme-dark .glass-card {
-            background: rgba(30, 41, 59, 0.75);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-        }
-
-        /* Gaya Form Input Modern */
-        .input-premium {
-            background: rgba(255, 255, 255, 0.85);
-            border: 1px solid #e2e8f0;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .input-premium:focus { 
-            border-color: #db2777; 
-            box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.15); 
-            outline: none; 
-            background: #ffffff;
-        }
-        body.theme-dark .input-premium { 
-            background: rgba(15, 23, 42, 0.6); 
-            border-color: #334155; 
-            color: white; 
-        }
-        body.theme-dark .input-premium:focus { 
-            border-color: #38bdf8; 
-            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); 
+        /* Tema 1: Obsidian Gold (Default) */
+        body.theme-obsidian {
+            --bg-page: #09090B;
+            --bg-grid: rgba(255, 255, 255, 0.03);
+            --bg-card: #111114;
+            --bg-elevated: #18181C;
+            --bg-input: #0D0D10;
+            --border-subtle: #242429;
+            --border-strong: #34343C;
+            --text-primary: #FAFAFA;
+            --text-secondary: #A1A1AA;
+            --text-muted: #71717A;
+            --accent: #FACC15;
+            --accent-hover: #EAB308;
+            --accent-fg: #09090B;
+            --accent-soft: rgba(250, 204, 21, 0.12);
+            --accent-border: rgba(250, 204, 21, 0.35);
+            --shadow-card: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
         }
 
-        /* Navigasi Aktif */
-        .tab-active { 
-            background-color: #db2777; 
-            color: white; 
-            box-shadow: 0 4px 14px rgba(219, 39, 119, 0.35); 
-        }
-        body.theme-dark .tab-active { 
-            background-color: #38bdf8; 
-            color: #0f172a;
-            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35); 
-        }
-        body.theme-ocean .tab-active {
-            background-color: #0284c7;
-            color: white;
-            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+        /* Tema 2: Swiss Paper Light */
+        body.theme-swiss {
+            --bg-page: #F4F4F5;
+            --bg-grid: rgba(9, 9, 11, 0.035);
+            --bg-card: #FFFFFF;
+            --bg-elevated: #FAFAFA;
+            --bg-input: #FFFFFF;
+            --border-subtle: #E4E4E7;
+            --border-strong: #D4D4D8;
+            --text-primary: #09090B;
+            --text-secondary: #52525B;
+            --text-muted: #71717A;
+            --accent: #18181B;
+            --accent-hover: #27272A;
+            --accent-fg: #FFFFFF;
+            --accent-soft: rgba(24, 24, 27, 0.07);
+            --accent-border: rgba(24, 24, 27, 0.25);
+            --shadow-card: 0 20px 40px -15px rgba(0, 0, 0, 0.08);
         }
 
-        /* Kustomisasi Slider Range */
-        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
-        input[type=range]::-webkit-slider-thumb { 
-            -webkit-appearance: none; height: 22px; width: 22px; border-radius: 50%; 
-            background: #ffffff; border: 4px solid #db2777; cursor: pointer; margin-top: -8px; 
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15); transition: transform 0.1s;
+        /* Tema 3: Midnight Slate */
+        body.theme-slate {
+            --bg-page: #0B1120;
+            --bg-grid: rgba(56, 189, 248, 0.035);
+            --bg-card: #0F172A;
+            --bg-elevated: #162033;
+            --bg-input: #0B1120;
+            --border-subtle: #1E293B;
+            --border-strong: #334155;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --accent: #38BDF8;
+            --accent-hover: #0EA5E9;
+            --accent-fg: #09090B;
+            --accent-soft: rgba(56, 189, 248, 0.12);
+            --accent-border: rgba(56, 189, 248, 0.35);
+            --shadow-card: 0 24px 48px -12px rgba(2, 6, 23, 0.7);
         }
-        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
-        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: #cbd5e1; border-radius: 99px; }
-        body.theme-dark input[type=range]::-webkit-slider-thumb { border-color: #38bdf8; }
-        
-        .animate-fade { animation: fadeEffect 0.4s ease-out forwards; }
-        @keyframes fadeEffect { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        
-        /* Menyembunyikan scrollbar bawaan pada navigasi tab mobile */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            background-image:
+                linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            margin: 0;
+        }
+
+        .font-display { font-family: var(--font-display); }
+        .font-mono-num {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .shell-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .elevated-panel {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .field-input {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .field-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .field-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        body.theme-obsidian input[type="date"],
+        body.theme-slate input[type="date"] {
+            color-scheme: dark;
+        }
+        body.theme-swiss input[type="date"] {
+            color-scheme: light;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: var(--border-strong);
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 6px;
+            background: var(--accent);
+            border: 2px solid var(--bg-card);
+            margin-top: -7px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--accent-fg);
+            transition: background-color 0.2s ease, transform 0.12s ease;
+        }
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+        .btn-primary:active {
+            transform: scale(0.985);
+        }
+
+        .preset-pill {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            transition: all 0.18s ease;
+        }
+        .preset-pill:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background-color: var(--accent-soft);
+        }
+        .preset-pill.active-preset {
+            border-color: var(--accent);
+            background-color: var(--accent-soft);
+            color: var(--text-primary);
+        }
+
+        .theme-option {
+            color: var(--text-primary);
+            transition: background-color 0.15s ease;
+        }
+        .theme-option:hover {
+            background-color: var(--accent-soft);
+        }
+
+        .result-stage {
+            perspective: 1000px;
+        }
+        .result-card-3d {
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="theme-dark min-h-screen flex justify-center items-center p-4 md:p-8 transition-all duration-500">
+<body class="theme-obsidian min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 md:p-10">
 
-    <div class="glass-card w-full max-w-5xl rounded-[2.5rem] p-6 md:p-10 relative border">
-        
-        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center mb-8 border-b border-gray-200/60 dark:border-gray-700/60 pb-5 gap-4">
-            <div class="text-sm font-medium opacity-80 flex items-center gap-2">
-                <i class="fa-solid fa-lightbulb text-yellow-500 text-base animate-bounce"></i>
-                <span>Tips: kamu bisa buka <span class="bg-white/60 dark:bg-slate-800 px-2 py-0.5 rounded font-mono text-xs border border-gray-200 dark:border-gray-600">Pengaturan Latar</span> untuk ubah tema.</span>
-            </div>
-            <div class="relative self-end sm:self-auto">
-                <button onclick="toggleThemeMenu()" class="w-full sm:w-auto bg-white dark:bg-gray-800 text-gray-800 dark:text-white px-5 py-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all text-sm font-bold border border-gray-200/50 dark:border-gray-700 flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-palette text-pink-500 dark:text-blue-400"></i> Pengaturan Latar
-                </button>
-                <div id="themeDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-2 z-50">
-                    <button onclick="setTheme('theme-rose')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-pink-50 dark:hover:bg-gray-700 font-semibold mb-1 flex items-center gap-2">🌸 Rose Gold (Default)</button>
-                    <button onclick="setTheme('theme-dark')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 font-semibold mb-1 flex items-center gap-2">🌙 Midnight Dark</button>
-                    <button onclick="setTheme('theme-ocean')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-blue-50 dark:hover:bg-gray-700 font-semibold flex items-center gap-2">🌊 Ocean Glass</button>
+    <!-- Toast Notification -->
+    <div id="toastNotice" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-4">
+        <div class="shell-card px-4 py-3 rounded-xl flex items-center gap-3 shadow-2xl" style="border-color: var(--accent-border);">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></span>
+            <span id="toastText" class="text-xs font-semibold tracking-wide">Notifikasi</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="shell-card w-full max-w-5xl rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 relative">
+
+        <!-- Top Bar (z-40 agar dropdown selalu berada di atas nav & konten) -->
+        <header class="gsap-entrance relative z-40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 mb-6" style="border-bottom: 1px solid var(--border-subtle);">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-base shrink-0" style="background-color: var(--accent); color: var(--accent-fg);">
+                    <i class="fa-solid fa-calculator"></i>
                 </div>
-            </div>
-        </div>
-
-        <div class="flex gap-1.5 mb-8 pb-2 overflow-x-auto no-scrollbar border-b border-gray-100 dark:border-gray-800">
-            <button onclick="switchTab('calc')" id="btn-calc" class="tab-btn tab-active px-6 py-3 rounded-xl text-sm font-bold transition-all duration-300 shrink-0">Kalkulator Refund</button>
-            <button onclick="switchTab('hari')" id="btn-hari" class="tab-btn px-6 py-3 rounded-xl text-sm font-bold transition-all duration-300 shrink-0 opacity-60 hover:opacity-100 text-gray-900 dark:text-gray-100">Hitung Hari</button>
-            <button onclick="switchTab('tanggal')" id="btn-tanggal" class="tab-btn px-6 py-3 rounded-xl text-sm font-bold transition-all duration-300 shrink-0 opacity-60 hover:opacity-100 text-gray-900 dark:text-gray-100">Penanggalan</button>
-            <button onclick="switchTab('cal')" id="btn-cal" class="tab-btn px-6 py-3 rounded-xl text-sm font-bold transition-all duration-300 shrink-0 opacity-60 hover:opacity-100 text-gray-900 dark:text-gray-100">Kalender</button>
-        </div>
-
-        <div id="tab-calc" class="animate-fade grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-7 space-y-4">
-                <h2 class="text-xl font-black tracking-wide mb-4 uppercase opacity-90">KALKULATOR REFUND APLIKASI</h2>
-                
                 <div>
-                    <label class="block text-xs font-bold mb-1.5 uppercase tracking-wider opacity-70">Harga Beli (Rp)</label>
-                    <input type="number" id="harga" class="input-premium w-full rounded-xl p-3.5 text-sm" placeholder="Masukkan harga dalam rupiah">
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight">CekRefund</h1>
+                        <span class="font-mono-num text-[10px] font-bold uppercase px-2 py-0.5 rounded-md" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                            v2.0
+                        </span>
+                    </div>
+                    <p class="text-xs" style="color: var(--text-secondary);">Kalkulator prorata refund aplikasi & utilitas durasi langganan</p>
+                </div>
+            </div>
+
+            <!-- Theme Switcher -->
+            <div class="relative self-end sm:self-auto" id="themeWrapper">
+                <button onclick="toggleThemeMenu()" type="button" class="elevated-panel px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2.5 hover:opacity-90 transition-opacity cursor-pointer">
+                    <span id="activeThemeDot" class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);"></span>
+                    <span id="activeThemeLabel">Obsidian Gold</span>
+                    <i class="fa-solid fa-chevron-down text-[10px]" style="color: var(--text-muted);"></i>
+                </button>
+
+                <div id="themeDropdown" class="hidden absolute right-0 mt-2 w-52 shell-card rounded-xl p-1.5 z-50 shadow-2xl">
+                    <button onclick="setTheme('theme-obsidian', 'Obsidian Gold')" type="button" class="theme-option w-full text-left px-3 py-2.5 text-xs rounded-lg font-semibold flex items-center justify-between cursor-pointer">
+                        <span class="flex items-center gap-2.5"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span> Obsidian Gold</span>
+                        <span class="font-mono-num text-[10px]" style="color: var(--text-muted);">DEFAULT</span>
+                    </button>
+                    <button onclick="setTheme('theme-swiss', 'Swiss Paper')" type="button" class="theme-option w-full text-left px-3 py-2.5 text-xs rounded-lg font-semibold flex items-center gap-2.5 cursor-pointer">
+                        <span class="w-2.5 h-2.5 rounded-full bg-zinc-900 border border-zinc-400"></span> Swiss Paper
+                    </button>
+                    <button onclick="setTheme('theme-slate', 'Midnight Slate')" type="button" class="theme-option w-full text-left px-3 py-2.5 text-xs rounded-lg font-semibold flex items-center gap-2.5 cursor-pointer">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Midnight Slate
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Segmented Tab Navigation -->
+        <nav class="gsap-entrance relative z-10 mb-8 overflow-x-auto no-scrollbar">
+            <div id="tabBar" class="relative inline-flex p-1 rounded-xl elevated-panel min-w-full sm:min-w-0">
+                <div id="tabIndicator" class="absolute top-1 bottom-1 left-1 rounded-lg pointer-events-none" style="background-color: var(--accent);"></div>
+
+                <button onclick="switchTab('calc')" id="btn-calc" type="button" class="tab-btn relative z-10 px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 shrink-0 cursor-pointer">
+                    Kalkulator Refund
+                </button>
+                <button onclick="switchTab('hari')" id="btn-hari" type="button" class="tab-btn relative z-10 px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 shrink-0 cursor-pointer">
+                    Hitung Hari
+                </button>
+                <button onclick="switchTab('tanggal')" id="btn-tanggal" type="button" class="tab-btn relative z-10 px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 shrink-0 cursor-pointer">
+                    Penanggalan
+                </button>
+                <button onclick="switchTab('cal')" id="btn-cal" type="button" class="tab-btn relative z-10 px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 shrink-0 cursor-pointer">
+                    Kalender
+                </button>
+            </div>
+        </nav>
+
+        <!-- ==================== TAB 1: KALKULATOR REFUND ==================== -->
+        <section id="tab-calc" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+            <!-- Left Column: Form Input -->
+            <div class="lg:col-span-7 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-base sm:text-lg font-bold tracking-tight uppercase">Parameter Refund</h2>
+                    <button onclick="resetKalkulator()" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg elevated-panel hover:opacity-80 transition-opacity cursor-pointer" style="color: var(--text-secondary);">
+                        <i class="fa-solid fa-rotate-left mr-1 text-[10px]"></i>Reset
+                    </button>
                 </div>
 
+                <!-- Harga Beli -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="harga" class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Harga Beli</label>
+                        <span id="hargaPreview" class="font-mono-num text-[11px] font-semibold" style="color: var(--accent);">Rp 0</span>
+                    </div>
+                    <div class="relative">
+                        <span class="font-mono-num text-xs font-bold absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">Rp</span>
+                        <input type="number" id="harga" inputmode="numeric" oninput="hitungRefund(false)" class="field-input font-mono-num w-full rounded-xl py-3 pl-10 pr-4 text-sm font-semibold" placeholder="35000">
+                    </div>
+                </div>
+
+                <!-- Sisa Masa Aktif & Durasi Total -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold mb-1.5 uppercase tracking-wider opacity-70">Sisa Masa Aktif (Hari)</label>
-                        <input type="number" id="sisaHari" class="input-premium w-full rounded-xl p-3.5 text-sm" placeholder="Masukkan jumlah hari">
+                        <label for="sisaHari" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Sisa Masa Aktif (Hari)</label>
+                        <input type="number" id="sisaHari" inputmode="numeric" oninput="hitungRefund(false)" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold" placeholder="Contoh: 18">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold mb-1.5 uppercase tracking-wider opacity-70">Durasi Total (Hari)</label>
-                        <input type="number" id="totalHari" class="input-premium w-full rounded-xl p-3.5 text-sm" placeholder="Masukkan total hari">
+                        <label for="totalHari" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Durasi Total (Hari)</label>
+                        <input type="number" id="totalHari" inputmode="numeric" oninput="syncPresetHighlight(); hitungRefund(false);" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold" placeholder="Contoh: 25">
                     </div>
                 </div>
-                <p class="text-[11px] opacity-60 font-medium italic -mt-2">Patokan: 1 bulan=25, 2 bulan=50, 3 bulan=75</p>
 
-                <div>
-                    <label class="block text-xs font-bold mb-1.5 uppercase tracking-wider opacity-70">Service Fee</label>
-                    <select id="feeSelect" onchange="toggleFeeMode()" class="input-premium w-full rounded-xl p-3.5 text-sm cursor-pointer appearance-none bg-no-repeat bg-right">
+                <!-- Preset Durasi Instan -->
+                <div class="flex flex-wrap items-center gap-2 -mt-1">
+                    <span class="text-[11px] font-semibold mr-1" style="color: var(--text-muted);">Patokan cepat:</span>
+                    <button type="button" data-days="25" onclick="setDurasiPreset(25, this)" class="preset-pill font-mono-num text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+                        1 Bln = 25 hr
+                    </button>
+                    <button type="button" data-days="50" onclick="setDurasiPreset(50, this)" class="preset-pill font-mono-num text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+                        2 Bln = 50 hr
+                    </button>
+                    <button type="button" data-days="75" onclick="setDurasiPreset(75, this)" class="preset-pill font-mono-num text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+                        3 Bln = 75 hr
+                    </button>
+                </div>
+
+                <!-- Service Fee -->
+                <div class="relative">
+                    <label for="feeSelect" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Service Fee / Rate Refund</label>
+                    <select id="feeSelect" onchange="toggleFeeMode(); hitungRefund(false);" class="field-input w-full rounded-xl py-3 pl-3.5 pr-10 text-sm font-medium cursor-pointer appearance-none">
                         <option value="0.8">0.8 — pemakaian kurang dari 1 minggu</option>
                         <option value="0.7">0.7 — belum pernah claim garansi</option>
-                        <option value="0.6">0.6 — sudah pernah claim garansi 1-2×</option>
+                        <option value="0.6">0.6 — sudah pernah claim garansi 1–2×</option>
                         <option value="0.5">0.5 — sudah pernah claim garansi 3×</option>
                         <option value="0.4">0.4 — sudah pernah claim garansi > 3×</option>
                         <option value="custom" selected>Custom (pakai slider)</option>
                     </select>
+                    <i class="fa-solid fa-chevron-down text-xs absolute right-4 top-[39px] pointer-events-none" style="color: var(--text-muted);"></i>
                 </div>
 
-                <div id="sliderContainer" class="bg-white/60 dark:bg-gray-800/60 p-4 rounded-xl border border-gray-200/50 dark:border-gray-700 space-y-2.5 shadow-inner">
-                    <div class="flex justify-between font-bold text-xs uppercase tracking-wider opacity-80">
-                        <span>Rate Refund</span>
-                        <span id="sliderValue" class="text-pink-600 dark:text-blue-400 text-sm font-black">0.4</span>
+                <!-- Custom Slider -->
+                <div id="sliderContainer" class="elevated-panel p-4 rounded-xl space-y-2.5">
+                    <div class="flex justify-between items-center text-xs font-bold uppercase tracking-wider">
+                        <span style="color: var(--text-secondary);">Rate Refund Custom</span>
+                        <span id="sliderValue" class="font-mono-num text-sm font-extrabold px-2 py-0.5 rounded" style="background-color: var(--accent-soft); color: var(--accent);">0.4</span>
                     </div>
-                    <input type="range" id="feeSlider" min="0.1" max="1.0" step="0.1" value="0.4" oninput="updateSliderVal()">
+                    <input type="range" id="feeSlider" min="0.1" max="1.0" step="0.1" value="0.4" oninput="updateSliderVal(); hitungRefund(false);">
+                    <div class="flex justify-between font-mono-num text-[10px]" style="color: var(--text-muted);">
+                        <span>0.1 (10%)</span>
+                        <span>0.5 (50%)</span>
+                        <span>1.0 (100%)</span>
+                    </div>
                 </div>
 
+                <!-- Diskon Tambahan -->
                 <div>
-                    <label class="block text-xs font-bold mb-1.5 uppercase tracking-wider opacity-70">Diskon Tambahan (%)</label>
-                    <input type="number" id="diskon" class="input-premium w-full rounded-xl p-3.5 text-sm" placeholder="0" value="0">
+                    <label for="diskon" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Diskon / Potongan Tambahan (%)</label>
+                    <div class="relative">
+                        <input type="number" id="diskon" inputmode="numeric" min="0" max="100" value="0" oninput="hitungRefund(false)" class="field-input font-mono-num w-full rounded-xl py-3 pl-3.5 pr-10 text-sm font-semibold" placeholder="0">
+                        <span class="font-mono-num text-xs font-bold absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">%</span>
+                    </div>
                 </div>
 
-                <button onclick="hitungRefund()" class="w-full bg-pink-500 hover:bg-pink-600 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-bold py-4 rounded-xl transition-all duration-200 shadow-md transform active:scale-[0.99] text-base mt-2">
-                    Hitung
+                <!-- Tombol Hitung -->
+                <button onclick="hitungRefund(true)" type="button" class="btn-primary w-full font-display font-bold py-3.5 rounded-xl text-sm tracking-wide uppercase cursor-pointer flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-bolt text-xs"></i> Hitung & Kunci Rincian
                 </button>
             </div>
 
-            <div class="lg:col-span-5 flex flex-col justify-center items-center p-6 md:p-8 bg-white/40 dark:bg-gray-800/40 rounded-3xl border border-gray-200/40 dark:border-gray-700/40 shadow-sm min-h-[380px]">
-                <h3 class="text-sm font-black mb-8 tracking-widest opacity-80 text-center uppercase">HASIL REFUND</h3>
-                
-                <div class="relative w-48 h-48 rounded-full border-[10px] border-white dark:border-gray-700 shadow-lg flex items-center justify-center bg-white/70 dark:bg-gray-800/70">
-                    <div class="text-center p-2">
-                        <p id="hasilAngka" class="text-2xl font-black text-pink-600 dark:text-blue-400 tracking-tight">0%</p>
+            <!-- Right Column: Result Card -->
+            <div class="lg:col-span-5 result-stage">
+                <div id="hasilCard" class="result-card-3d elevated-panel rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+
+                    <!-- Card Header & Status Badge -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--text-secondary);">Estimasi Refund</span>
+                        <span id="statusBadge" class="font-mono-num text-[10px] font-bold uppercase px-2.5 py-1 rounded-md" style="background-color: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-subtle);">
+                            MENUNGGU INPUT
+                        </span>
                     </div>
-                </div>
 
-                <div class="mt-8 text-center w-full space-y-3">
-                    <div class="text-[11px] font-bold opacity-60 uppercase tracking-wider">Rumus Perhitungan:</div>
-                    <div class="bg-white/80 dark:bg-gray-900/80 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-700 dark:text-gray-300">
-                        Rumus: harga beli × sisa durasi ÷ total durasi × fee
+                    <!-- Nominal Utama -->
+                    <div class="py-4 px-4 rounded-xl text-center" style="background-color: var(--bg-input); border: 1px solid var(--border-subtle);">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">Total Diterima Pembeli</p>
+                        <p id="hasilAngka" class="font-mono-num text-3xl sm:text-4xl font-extrabold tracking-tight" style="color: var(--accent);">Rp 0</p>
                     </div>
-                    <p id="contohHitungan" class="text-xs font-medium text-pink-600 dark:text-blue-300 italic">Periksa input: Harga beli harus > 0 • Total durasi harus > 0</p>
-                </div>
-            </div>
-        </div>
 
-        <div id="tab-hari" class="hidden animate-fade grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div class="space-y-4">
-                <h2 class="text-xl font-black tracking-wide mb-4 uppercase opacity-90">HITUNG SELISIH HARI</h2>
-                <div>
-                    <label class="block text-xs font-bold mb-1.5 uppercase opacity-70">Tanggal Mulai</label>
-                    <input type="date" id="hariMulai" class="input-premium w-full rounded-xl p-3.5 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold mb-1.5 uppercase opacity-70">Tanggal Akhir</label>
-                    <input type="date" id="hariAkhir" class="input-premium w-full rounded-xl p-3.5 text-sm">
-                </div>
-                <button onclick="hitungSelisih()" class="w-full bg-pink-500 hover:bg-pink-600 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-md mt-2">Hitung</button>
-            </div>
-            <div class="flex flex-col justify-center items-center bg-white/40 dark:bg-gray-800/40 rounded-3xl border border-gray-200/40 p-6">
-                <h3 class="text-sm font-black opacity-70 mb-2 tracking-widest">HASIL</h3>
-                <p id="hasilHitungHari" class="text-5xl font-black text-pink-600 dark:text-blue-400">1 hari</p>
-                <p class="text-xs opacity-60 mt-3 text-center">Tanggal akhir setelah tanggal mulai.</p>
-            </div>
-        </div>
-
-        <div id="tab-tanggal" class="hidden animate-fade grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div class="space-y-4">
-                <h2 class="text-xl font-black tracking-wide mb-4 uppercase opacity-90">PENANGGALAN</h2>
-                <div>
-                    <label class="block text-xs font-bold mb-1.5 uppercase opacity-70">Tanggal Awal (Hari Ini)</label>
-                    <input type="date" id="tglAwal" class="input-premium w-full rounded-xl p-3.5 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold mb-1.5 uppercase tracking-wider opacity-70">Sampai Tanggal</label>
-                    <input type="date" id="tglAkhirPenanggalan" class="input-premium w-full rounded-xl p-3.5 text-sm">
-                </div>
-                <button onclick="eksekusiPenanggalan()" class="w-full bg-pink-500 hover:bg-pink-600 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-md mt-2">Hitung</button>
-            </div>
-            <div class="flex flex-col justify-center items-center bg-white/40 dark:bg-gray-800/40 rounded-3xl border border-gray-200/40 p-6">
-                <h3 class="text-sm font-black opacity-70 mb-2 tracking-widest">HASIL</h3>
-                <p id="hasilPenanggalanBox" class="text-xs opacity-60 text-center">Isi tanggal lalu klik Hitung.</p>
-            </div>
-        </div>
-
-        <div id="tab-cal" class="hidden animate-fade">
-            <div class="flex justify-between items-center mb-6">
-                <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex justify-center items-center border border-gray-200 dark:border-gray-700 hover:bg-gray-50"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-                <h2 class="text-lg font-black uppercase tracking-wider" id="calMonthYear">Bulan Tahun</h2>
-                <button onclick="changeMonth(1)" class="w-9 h-9 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex justify-center items-center border border-gray-200 dark:border-gray-700 hover:bg-gray-50"><i class="fa-solid fa-chevron-right text-xs"></i></button>
-            </div>
-            <div class="bg-white/60 dark:bg-gray-800/60 rounded-3xl border border-gray-200/50 dark:border-gray-700 p-4 md:p-6 shadow-inner">
-                <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold mb-4 opacity-70 uppercase tracking-wider">
-                    <div class="text-red-500">Minggu</div><div>Senin</div><div>Selasa</div><div>Rabu</div><div>Kamis</div><div>Jumat</div><div class="text-red-500">Sabtu</div>
-                </div>
-                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-sm font-semibold">
+                    <!-- Rincian Terstruktur -->
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex justify-between items-center py-1.5" style="border-bottom: 1px dashed var(--border-subtle);">
+                            <span style="color: var(--text-secondary);">Harga Beli Awal</span>
+                            <span id="detailHarga" class="font-mono-num font-semibold">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5" style="border-bottom: 1px dashed var(--border-subtle);">
+                            <span style="color: var(--text-secondary);">Proporsi Sisa Durasi</span>
+                            <span id="detailDurasi" class="font-mono-num font-semibold">0 / 0 hari (0%)</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5" style="border-bottom: 1px dashed var(--border-subtle);">
+                            <span style="color: var(--text-secondary);">Rate Service Fee</span>
+                            <span id="detailFee" class="font-mono-num font-semibold">0.4×</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5">
+                            <span style="color: var(--text-secondary);">Potongan Diskon</span>
+                            <span id="detailDiskon" class="font-mono-num font-semibold">- Rp 0 (0%)</span>
+                        </div>
                     </div>
-                <p class="text-[11px] opacity-50 mt-4 italic">Klik tanggal untuk memilih.</p>
-            </div>
-        </div>
 
-        <div class="mt-10 text-center text-[11px] font-bold opacity-40 uppercase tracking-widest">
-            © 2025 — Website Dibuat Oleh Lempeurs
-        </div>
-    </div>
+                    <!-- Rumus & Contoh Hitungan Live -->
+                    <div class="p-3.5 rounded-xl space-y-1.5" style="background-color: var(--bg-input); border: 1px solid var(--border-subtle);">
+                        <div class="font-mono-num text-[11px] font-semibold" style="color: var(--text-secondary);">
+                            Rumus: (harga × sisa ÷ total) × fee − diskon
+                        </div>
+                        <p id="contohHitungan" class="font-mono-num text-[11px] leading-relaxed" style="color: var(--text-muted);">
+                            Isi harga beli, sisa hari, dan durasi total untuk melihat rincian otomatis.
+                        </p>
+                    </div>
+
+                    <!-- Tombol Salin Rincian -->
+                    <button id="btnCopyRincian" onclick="salinRincianRefund()" type="button" class="w-full py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                        <i class="fa-regular fa-copy"></i>
+                        <span id="btnCopyText">Salin Rincian Chat</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: HITUNG HARI ==================== -->
+        <section id="tab-hari" class="tab-panel hidden grid grid-cols-1 md:grid-cols-12 gap-7 items-start">
+            <div class="md:col-span-6 space-y-4">
+                <h2 class="font-display text-base sm:text-lg font-bold tracking-tight uppercase">Hitung Selisih Hari</h2>
+                <div>
+                    <label for="hariMulai" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Tanggal Mulai</label>
+                    <input type="date" id="hariMulai" onchange="hitungSelisih(false)" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold">
+                </div>
+                <div>
+                    <label for="hariAkhir" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Tanggal Akhir</label>
+                    <input type="date" id="hariAkhir" onchange="hitungSelisih(false)" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold">
+                </div>
+                <button onclick="hitungSelisih(true)" type="button" class="btn-primary w-full font-display font-bold py-3.5 rounded-xl text-sm uppercase tracking-wide cursor-pointer">
+                    Hitung Selisih
+                </button>
+            </div>
+
+            <div id="hasilHitungHariBox" class="md:col-span-6 elevated-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between items-center text-center min-h-[260px]">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--text-secondary);">Total Selisih Durasi</span>
+                <div class="my-4">
+                    <p id="hasilHitungHari" class="font-mono-num text-4xl sm:text-5xl font-extrabold" style="color: var(--accent);">0 hari</p>
+                    <p id="subHitungHari" class="text-xs mt-2" style="color: var(--text-muted);">Pilih tanggal mulai dan tanggal akhir.</p>
+                </div>
+                <button id="btnKirimSisaHari1" onclick="kirimKeSisaMasaAktif(lastSelisihHari)" type="button" class="hidden text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i>Pakai sebagai Sisa Masa Aktif
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: PENANGGALAN ==================== -->
+        <section id="tab-tanggal" class="tab-panel hidden grid grid-cols-1 md:grid-cols-12 gap-7 items-start">
+            <div class="md:col-span-6 space-y-4">
+                <h2 class="font-display text-base sm:text-lg font-bold tracking-tight uppercase">Penanggalan Masa Aktif</h2>
+                <div>
+                    <label for="tglAwal" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Tanggal Awal (Hari Ini)</label>
+                    <input type="date" id="tglAwal" onchange="eksekusiPenanggalan(false)" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold">
+                </div>
+                <div>
+                    <label for="tglAkhirPenanggalan" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Sampai Tanggal</label>
+                    <input type="date" id="tglAkhirPenanggalan" onchange="eksekusiPenanggalan(false)" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold">
+                </div>
+                <button onclick="eksekusiPenanggalan(true)" type="button" class="btn-primary w-full font-display font-bold py-3.5 rounded-xl text-sm uppercase tracking-wide cursor-pointer">
+                    Hitung Penanggalan
+                </button>
+            </div>
+
+            <div id="hasilPenanggalanBoxWrap" class="md:col-span-6 elevated-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between items-center text-center min-h-[260px]">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--text-secondary);">Hasil Penanggalan</span>
+                <div id="hasilPenanggalanBox" class="my-4">
+                    <p class="text-xs" style="color: var(--text-muted);">Isi tanggal awal dan tanggal tujuan.</p>
+                </div>
+                <button id="btnKirimSisaHari2" onclick="kirimKeSisaMasaAktif(lastPenanggalanHari)" type="button" class="hidden text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i>Pakai sebagai Sisa Masa Aktif
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: KALENDER INTERAKTIF ==================== -->
+        <section id="tab-cal" class="tab-panel hidden">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+                <div class="flex items-center gap-2">
+                    <button onclick="changeMonth(-1)" type="button" class="elevated-panel w-9 h-9 rounded-xl flex justify-center items-center hover:opacity-80 transition-opacity cursor-pointer" aria-label="Bulan sebelumnya">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <button onclick="changeMonth(1)" type="button" class="elevated-panel w-9 h-9 rounded-xl flex justify-center items-center hover:opacity-80 transition-opacity cursor-pointer" aria-label="Bulan berikutnya">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                    <h2 id="calMonthYear" class="font-display text-base sm:text-lg font-bold uppercase tracking-wide ml-2">Bulan Tahun</h2>
+                </div>
+                <button onclick="resetToTodayCalendar()" type="button" class="elevated-panel text-xs font-bold px-3.5 py-2 rounded-xl hover:opacity-80 transition-opacity cursor-pointer">
+                    Hari Ini
+                </button>
+            </div>
+
+            <div class="elevated-panel rounded-2xl p-4 sm:p-6">
+                <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold mb-3 uppercase tracking-wider" style="color: var(--text-secondary);">
+                    <div class="text-rose-400">Min</div>
+                    <div>Sen</div>
+                    <div>Sel</div>
+                    <div>Rab</div>
+                    <div>Kam</div>
+                    <div>Jum</div>
+                    <div class="text-rose-400">Sab</div>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center font-mono-num text-xs font-bold"></div>
+                <p class="text-[11px] mt-4" style="color: var(--text-muted);">Klik salah satu tanggal untuk menyalinnya ke form Hitung Hari atau Penanggalan.</p>
+            </div>
+
+            <!-- Panel Aksi Tanggal Terpilih -->
+            <div id="calSelectedInfo" class="hidden mt-5 elevated-panel rounded-2xl p-5" style="border-color: var(--accent-border);">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Tanggal Terpilih</p>
+                        <p id="calSelectedText" class="font-display text-lg font-bold" style="color: var(--accent);">-</p>
+                    </div>
+                    <button onclick="batalPilihTanggal()" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg self-start sm:self-auto cursor-pointer" style="background-color: var(--bg-input); color: var(--text-secondary); border: 1px solid var(--border-subtle);">
+                        <i class="fa-solid fa-xmark mr-1"></i>Batal
+                    </button>
+                </div>
+                <p class="text-[11px] font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-secondary);">Terapkan tanggal ini ke:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="gunakanTanggalKalender('hariMulai', 'hari')" type="button" class="text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                        Hitung Hari — Mulai
+                    </button>
+                    <button onclick="gunakanTanggalKalender('hariAkhir', 'hari')" type="button" class="text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                        Hitung Hari — Akhir
+                    </button>
+                    <button onclick="gunakanTanggalKalender('tglAwal', 'tanggal')" type="button" class="text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                        Penanggalan — Awal
+                    </button>
+                    <button onclick="gunakanTanggalKalender('tglAkhirPenanggalan', 'tanggal')" type="button" class="text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                        Penanggalan — Sampai
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-8 pt-5 text-center font-mono-num text-[11px] font-semibold uppercase tracking-widest" style="border-top: 1px solid var(--border-subtle); color: var(--text-muted);">
+            © 2026 — DigishopID. All Rights Reserved
+        </footer>
+    </main>
 
     <script>
-        // Set tanggal default untuk kenyamanan pemakaian pengguna
-        const hariIni = new Date().toISOString().split('T')[0];
-        document.getElementById('hariMulai').value = hariIni;
-        document.getElementById('tglAwal').value = hariIni;
+        // ==================== INISIALISASI & STATE ====================
+        const hariIniISO = new Date().toISOString().split('T')[0];
+        document.getElementById('hariMulai').value = hariIniISO;
+        document.getElementById('tglAwal').value = hariIniISO;
 
-        // --- 1. FITUR PENGATURAN LATAR/TEMA (SOLUSI BUG UTAMA) ---
+        let activeTab = 'calc';
+        let lastSelisihHari = 0;
+        let lastPenanggalanHari = 0;
+        let lastRincianCopyText = '';
+
+        const counterProxy = {
+            refund: 0,
+            hari: 0,
+            penanggalan: 0
+        };
+
+        function safeGetStorage(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function safeSetStorage(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) {}
+        }
+
+        // ==================== GSAP ENTRANCE & 3D TILT ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = safeGetStorage('cekrefund_theme');
+            const themeLabels = {
+                'theme-obsidian': 'Obsidian Gold',
+                'theme-swiss': 'Swiss Paper',
+                'theme-slate': 'Midnight Slate'
+            };
+            if (savedTheme && themeLabels[savedTheme]) {
+                setTheme(savedTheme, themeLabels[savedTheme], false);
+            }
+
+            updateTabIndicator('calc', false);
+
+            gsap.from('.gsap-entrance', {
+                y: 16,
+                opacity: 0,
+                duration: 0.55,
+                stagger: 0.08,
+                ease: 'power3.out',
+                clearProps: 'transform'
+            });
+
+            gsap.from('#tab-calc > div', {
+                y: 20,
+                opacity: 0,
+                duration: 0.6,
+                stagger: 0.1,
+                delay: 0.15,
+                ease: 'power3.out',
+                clearProps: 'transform'
+            });
+
+            initCardTilt();
+        });
+
+        function initCardTilt() {
+            const card = document.getElementById('hasilCard');
+            if (!card) return;
+
+            card.addEventListener('mousemove', (e) => {
+                if (window.innerWidth < 1024) return;
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                gsap.to(card, {
+                    rotateY: x * 5,
+                    rotateX: -y * 5,
+                    duration: 0.35,
+                    ease: 'power2.out'
+                });
+            });
+
+            card.addEventListener('mouseleave', () => {
+                gsap.to(card, {
+                    rotateY: 0,
+                    rotateX: 0,
+                    duration: 0.5,
+                    ease: 'power3.out'
+                });
+            });
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        let toastTween;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotice');
+            document.getElementById('toastText').innerText = message;
+            if (toastTween) toastTween.kill();
+
+            toastTween = gsap.timeline()
+                .to(toast, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out' })
+                .to(toast, { opacity: 0, y: 12, duration: 0.3, delay: 2.1, ease: 'power2.in' });
+        }
+
+        // ==================== THEME SWITCHER ====================
         function toggleThemeMenu() {
-            document.getElementById('themeDropdown').classList.toggle('hidden');
-        }
-        
-        function setTheme(themeName) {
-            // SOLUSI: Menghapus tema lama tanpa menyentuh class struktur layout tengah layar (flex, items-center, dll)
-            document.body.classList.remove('theme-rose', 'theme-dark', 'theme-ocean');
-            document.body.classList.add(themeName);
-            document.getElementById('themeDropdown').classList.add('hidden');
-        }
-
-        // Menutup menu pilihan dropdown secara otomatis jika klik di luar tombol
-        window.onclick = function(event) {
-            if (!event.target.closest('.relative')) {
-                document.getElementById('themeDropdown').classList.add('hidden');
+            const menu = document.getElementById('themeDropdown');
+            const isHidden = menu.classList.contains('hidden');
+            if (isHidden) {
+                menu.classList.remove('hidden');
+                gsap.fromTo(menu, { opacity: 0, y: -8, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: 'power2.out' });
+            } else {
+                menu.classList.add('hidden');
             }
         }
 
-        // --- 2. LOGIKA NAVIGASI TAB ---
-        function switchTab(tabName) {
-            const semuaTab = ['calc', 'hari', 'tanggal', 'cal'];
-            semuaTab.forEach(tab => {
-                document.getElementById('tab-' + tab).classList.add('hidden');
-                let tombol = document.getElementById('btn-' + tab);
-                tombol.classList.remove('tab-active');
-                tombol.classList.add('opacity-60');
-            });
-
-            document.getElementById('tab-' + tabName).classList.remove('hidden');
-            let tombolAktif = document.getElementById('btn-' + tabName);
-            tombolAktif.classList.add('tab-active');
-            tombolAktif.classList.remove('opacity-60');
-
-            if(tabName === 'cal') initCalendar();
+        function setTheme(themeName, label, save = true) {
+            document.body.classList.remove('theme-obsidian', 'theme-swiss', 'theme-slate');
+            document.body.classList.add(themeName);
+            document.getElementById('activeThemeLabel').innerText = label;
+            document.getElementById('themeDropdown').classList.add('hidden');
+            if (save) {
+                safeSetStorage('cekrefund_theme', themeName);
+                showToast(`Tema diubah ke ${label}`);
+            }
+            updateTabIndicator(activeTab, false);
         }
 
-        // --- 3. SISTEM HITUNG KALKULATOR REFUND ---
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('#themeWrapper')) {
+                document.getElementById('themeDropdown').classList.add('hidden');
+            }
+        });
+
+        // ==================== TAB NAVIGATION (GSAP SLIDING PILL) ====================
+        function updateTabIndicator(tabName, animate = true) {
+            const activeBtn = document.getElementById('btn-' + tabName);
+            const indicator = document.getElementById('tabIndicator');
+            const allBtns = document.querySelectorAll('.tab-btn');
+
+            allBtns.forEach(btn => {
+                btn.style.color = 'var(--text-secondary)';
+            });
+            activeBtn.style.color = 'var(--accent-fg)';
+
+            const props = {
+                x: activeBtn.offsetLeft - 4,
+                width: activeBtn.offsetWidth,
+                duration: animate ? 0.35 : 0,
+                ease: 'power3.out'
+            };
+            gsap.to(indicator, props);
+        }
+
+        function switchTab(tabName) {
+            if (activeTab === tabName) return;
+            activeTab = tabName;
+
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+
+            const targetPanel = document.getElementById('tab-' + tabName);
+            targetPanel.classList.remove('hidden');
+            updateTabIndicator(tabName, true);
+
+            gsap.fromTo(targetPanel,
+                { opacity: 0, y: 12 },
+                { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }
+            );
+
+            if (tabName === 'cal') initCalendar();
+        }
+
+        window.addEventListener('resize', () => updateTabIndicator(activeTab, false));
+
+        // ==================== KALKULATOR REFUND ====================
+        function formatRupiah(nominal) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(nominal);
+        }
+
+        function setDurasiPreset(days, btnEl) {
+            document.getElementById('totalHari').value = days;
+            syncPresetHighlight();
+            gsap.fromTo(btnEl, { scale: 0.92 }, { scale: 1, duration: 0.25, ease: 'back.out(2)' });
+            hitungRefund(false);
+        }
+
+        function syncPresetHighlight() {
+            const currentVal = parseInt(document.getElementById('totalHari').value, 10);
+            document.querySelectorAll('.preset-pill').forEach(pill => {
+                const pillDays = parseInt(pill.getAttribute('data-days'), 10);
+                if (pillDays === currentVal) {
+                    pill.classList.add('active-preset');
+                } else {
+                    pill.classList.remove('active-preset');
+                }
+            });
+        }
+
         function toggleFeeMode() {
-            const opsiPilihan = document.getElementById('feeSelect').value;
-            const wadahSlider = document.getElementById('sliderContainer');
-            if(opsiPilihan === 'custom') {
-                wadahSlider.classList.remove('hidden');
+            const opsi = document.getElementById('feeSelect').value;
+            const sliderBox = document.getElementById('sliderContainer');
+            if (opsi === 'custom') {
+                sliderBox.classList.remove('hidden');
+                gsap.fromTo(sliderBox, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.25 });
             } else {
-                wadahSlider.classList.add('hidden');
+                sliderBox.classList.add('hidden');
             }
         }
 
         function updateSliderVal() {
-            document.getElementById('sliderValue').innerText = document.getElementById('feeSlider').value;
+            document.getElementById('sliderValue').innerText = parseFloat(document.getElementById('feeSlider').value).toFixed(1);
         }
 
-        function formatMataUang(nominal) {
-            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(nominal);
+        function resetKalkulator() {
+            document.getElementById('harga').value = '';
+            document.getElementById('sisaHari').value = '';
+            document.getElementById('totalHari').value = '';
+            document.getElementById('diskon').value = '0';
+            document.getElementById('feeSelect').value = 'custom';
+            document.getElementById('feeSlider').value = '0.4';
+            updateSliderVal();
+            toggleFeeMode();
+            syncPresetHighlight();
+            hitungRefund(false);
+            showToast('Form kalkulator direset');
         }
 
-        function hitungRefund() {
-            const harga = parseFloat(document.getElementById('harga').value);
+        function hitungRefund(isManualClick = false) {
+            const hargaRaw = document.getElementById('harga').value;
+            const harga = parseFloat(hargaRaw) || 0;
             const sisa = parseFloat(document.getElementById('sisaHari').value);
             const total = parseFloat(document.getElementById('totalHari').value);
-            const diskon = parseFloat(document.getElementById('diskon').value) || 0;
-            
-            let jenisFee = document.getElementById('feeSelect').value;
-            let nilaiFee = jenisFee === 'custom' ? parseFloat(document.getElementById('feeSlider').value) : parseFloat(jenisFee);
+            const diskon = Math.min(Math.max(parseFloat(document.getElementById('diskon').value) || 0, 0), 100);
 
-            if(!harga || !sisa || !total) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Form Belum Lengkap',
-                    text: 'Silakan isi parameter Harga Beli, Sisa Hari, dan Durasi Total!',
-                    confirmButtonColor: '#db2777'
+            document.getElementById('hargaPreview').innerText = formatRupiah(harga);
+
+            const jenisFee = document.getElementById('feeSelect').value;
+            const nilaiFee = jenisFee === 'custom'
+                ? parseFloat(document.getElementById('feeSlider').value)
+                : parseFloat(jenisFee);
+
+            const badge = document.getElementById('statusBadge');
+
+            if (harga <= 0 || isNaN(sisa) || sisa < 0 || isNaN(total) || total <= 0) {
+                badge.innerText = 'MENUNGGU INPUT';
+                badge.style.color = 'var(--text-muted)';
+                badge.style.borderColor = 'var(--border-subtle)';
+
+                animateCounter('refund', 0, (val) => {
+                    document.getElementById('hasilAngka').innerText = formatRupiah(Math.round(val));
                 });
+
+                document.getElementById('detailHarga').innerText = formatRupiah(harga);
+                document.getElementById('detailDurasi').innerText = `${isNaN(sisa) ? 0 : sisa} / ${isNaN(total) ? 0 : total} hari (0%)`;
+                document.getElementById('detailFee').innerText = `${nilaiFee}×`;
+                document.getElementById('detailDiskon').innerText = `- Rp 0 (${diskon}%)`;
+                document.getElementById('contohHitungan').innerText = 'Isi harga beli, sisa hari, dan durasi total untuk melihat rincian otomatis.';
+                lastRincianCopyText = '';
+
+                if (isManualClick) {
+                    gsap.fromTo('#hasilCard', { x: -5 }, { x: 0, duration: 0.35, ease: 'elastic.out(1, 0.3)' });
+                    showToast('Lengkapi Harga Beli, Sisa Hari & Durasi Total');
+                }
                 return;
             }
 
-            // Rumus: (harga beli x sisa durasi / total durasi) x service fee
-            let nominalAwal = (harga * sisa / total) * nilaiFee;
-            let potonganDiskon = nominalAwal * (diskon / 100);
-            let nominalAkhir = Math.round(nominalAwal - potonganDiskon);
+            const nominalAwal = (harga * sisa / total) * nilaiFee;
+            const potonganDiskon = nominalAwal * (diskon / 100);
+            const nominalAkhir = Math.max(0, Math.round(nominalAwal - potonganDiskon));
+            const persenSisa = Math.round((sisa / total) * 100);
 
-            // Update UI hasil kalkulasi nominal rupiah
-            document.getElementById('hasilAngka').innerText = formatMataUang(nominalAkhir);
-            
-            // Format rincian rill hitungan angka di bawah kotak hasil
-            let rincianTeks = `Contoh: ${harga.toLocaleString('id-ID')} × ${sisa} ÷ ${total} × ${nilaiFee} ≈ ${nominalAkhir.toLocaleString('id-ID')}`;
-            if(diskon > 0) rincianTeks += ` (Dipotong diskon ${diskon}%)`;
-            document.getElementById('contohHitungan').innerText = rincianTeks + " (dibulatkan).";
+            if (sisa > total) {
+                badge.innerText = 'SISA > TOTAL';
+                badge.style.color = '#F87171';
+                badge.style.borderColor = 'rgba(248, 113, 113, 0.4)';
+            } else {
+                badge.innerText = 'TERHITUNG';
+                badge.style.color = '#34D399';
+                badge.style.borderColor = 'rgba(52, 211, 153, 0.4)';
+            }
+
+            animateCounter('refund', nominalAkhir, (val) => {
+                document.getElementById('hasilAngka').innerText = formatRupiah(Math.round(val));
+            });
+
+            document.getElementById('detailHarga').innerText = formatRupiah(harga);
+            document.getElementById('detailDurasi').innerText = `${sisa} / ${total} hari (${persenSisa}%)`;
+            document.getElementById('detailFee').innerText = `${nilaiFee}×`;
+            document.getElementById('detailDiskon').innerText = `- ${formatRupiah(Math.round(potonganDiskon))} (${diskon}%)`;
+
+            let rincianRumus = `${harga.toLocaleString('id-ID')} × ${sisa} ÷ ${total} × ${nilaiFee}`;
+            if (diskon > 0) rincianRumus += ` − ${diskon}%`;
+            rincianRumus += ` = ${formatRupiah(nominalAkhir)}`;
+            document.getElementById('contohHitungan').innerText = rincianRumus;
+
+            lastRincianCopyText = [
+                `*RINCIAN PERHITUNGAN REFUND*`,
+                `• Harga Beli: ${formatRupiah(harga)}`,
+                `• Sisa Masa Aktif: ${sisa} dari ${total} hari`,
+                `• Rate Refund: ${nilaiFee}×`,
+                diskon > 0 ? `• Diskon Tambahan: ${diskon}% (-${formatRupiah(Math.round(potonganDiskon))})` : null,
+                `• *Total Refund: ${formatRupiah(nominalAkhir)}*`
+            ].filter(Boolean).join('\n');
+
+            if (isManualClick) {
+                gsap.fromTo('#hasilCard', { scale: 0.985 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+                showToast('Perhitungan refund diperbarui');
+            }
         }
 
-        // --- 4. SISTEM HITUNG SELISIH HARI ---
-        function hitungSelisih() {
-            const tglAwal = new Date(document.getElementById('hariMulai').value);
-            const tglAkhir = new Date(document.getElementById('hariAkhir').value);
-            
-            if (isNaN(tglAwal) || isNaN(tglAkhir)) {
-                Swal.fire('Info', 'Isi data tanggal awal & akhir dahulu.', 'info'); 
+        function salinRincianRefund() {
+            if (!lastRincianCopyText) {
+                showToast('Isi data refund terlebih dahulu sebelum menyalin');
                 return;
             }
-            
+            navigator.clipboard.writeText(lastRincianCopyText).then(() => {
+                const btnText = document.getElementById('btnCopyText');
+                const btn = document.getElementById('btnCopyRincian');
+                btnText.innerText = 'Rincian Tersalin!';
+                gsap.fromTo(btn, { scale: 0.96 }, { scale: 1, duration: 0.25, ease: 'back.out(2)' });
+                showToast('Rincian refund disalin ke clipboard');
+                setTimeout(() => {
+                    btnText.innerText = 'Salin Rincian Chat';
+                }, 1800);
+            });
+        }
+
+        function animateCounter(key, targetValue, onUpdateFn) {
+            gsap.to(counterProxy, {
+                [key]: targetValue,
+                duration: 0.45,
+                ease: 'power2.out',
+                overwrite: true,
+                onUpdate: () => onUpdateFn(counterProxy[key])
+            });
+        }
+
+        // ==================== TAB 2: HITUNG SELISIH HARI ====================
+        function hitungSelisih(isManual = false) {
+            const valMulai = document.getElementById('hariMulai').value;
+            const valAkhir = document.getElementById('hariAkhir').value;
+            if (!valMulai || !valAkhir) {
+                if (isManual) showToast('Pilih tanggal mulai dan tanggal akhir');
+                return;
+            }
+
+            const tglAwal = new Date(valMulai);
+            const tglAkhir = new Date(valAkhir);
             const selisihWaktu = Math.abs(tglAkhir - tglAwal);
-            const totalHari = Math.ceil(selisihWaktu / (1000 * 60 * 60 * 24));
-            document.getElementById('hasilHitungHari').innerText = totalHari + " hari";
+            const totalHari = Math.round(selisihWaktu / (1000 * 60 * 60 * 24));
+            lastSelisihHari = totalHari;
+
+            animateCounter('hari', totalHari, (val) => {
+                document.getElementById('hasilHitungHari').innerText = `${Math.round(val)} hari`;
+            });
+
+            const minggu = Math.floor(totalHari / 7);
+            const sisaHariMinggu = totalHari % 7;
+            document.getElementById('subHitungHari').innerText =
+                totalHari >= 7
+                    ? `Setara ${minggu} minggu ${sisaHariMinggu} hari.`
+                    : `Selisih kalender antara kedua tanggal.`;
+
+            document.getElementById('btnKirimSisaHari1').classList.remove('hidden');
+
+            if (isManual) {
+                gsap.fromTo('#hasilHitungHariBox', { scale: 0.98 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+            }
         }
 
-        // --- 5. SISTEM PENANGGALAN TAB 3 ---
-        function eksekusiPenanggalan() {
-            const awal = new Date(document.getElementById('tglAwal').value);
-            const akhir = new Date(document.getElementById('tglAkhirPenanggalan').value);
-            
-            if (isNaN(awal) || isNaN(akhir)) {
-                Swal.fire('Info', 'Isi data kedua tanggal terlebih dahulu.', 'info'); 
+        // ==================== TAB 3: PENANGGALAN ====================
+        function eksekusiPenanggalan(isManual = false) {
+            const valAwal = document.getElementById('tglAwal').value;
+            const valAkhir = document.getElementById('tglAkhirPenanggalan').value;
+            if (!valAwal || !valAkhir) {
+                if (isManual) showToast('Isi kedua kolom tanggal terlebih dahulu');
                 return;
             }
-            
+
+            const awal = new Date(valAwal);
+            const akhir = new Date(valAkhir);
             const selisihWaktu = Math.abs(akhir - awal);
-            const totalHari = Math.ceil(selisihWaktu / (1000 * 60 * 60 * 24));
-            
+            const totalHari = Math.round(selisihWaktu / (1000 * 60 * 60 * 24));
+            lastPenanggalanHari = totalHari;
+
             document.getElementById('hasilPenanggalanBox').innerHTML = `
-                <div class="text-center">
-                    <p class="text-4xl font-black text-pink-600 dark:text-blue-400 mb-2">${totalHari} hari</p>
-                    <p class="text-xs font-semibold opacity-70">Selisih dihitung: (Tanggal Akhir - Tanggal Mulai) dalam hari.</p>
-                </div>
+                <p id="hasilPenanggalanAngka" class="font-mono-num text-4xl sm:text-5xl font-extrabold mb-2" style="color: var(--accent);">0 hari</p>
+                <p class="text-xs" style="color: var(--text-muted);">Selisih dihitung: (Tanggal Akhir − Tanggal Mulai).</p>
             `;
+
+            animateCounter('penanggalan', totalHari, (val) => {
+                const el = document.getElementById('hasilPenanggalanAngka');
+                if (el) el.innerText = `${Math.round(val)} hari`;
+            });
+
+            document.getElementById('btnKirimSisaHari2').classList.remove('hidden');
+
+            if (isManual) {
+                gsap.fromTo('#hasilPenanggalanBoxWrap', { scale: 0.98 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+            }
         }
 
-        // --- 6. IMPLEMENTASI KALENDER INTERAKTIF ---
+        function kirimKeSisaMasaAktif(jumlahHari) {
+            document.getElementById('sisaHari').value = jumlahHari;
+            switchTab('calc');
+            hitungRefund(true);
+            showToast(`${jumlahHari} hari dimasukkan ke Sisa Masa Aktif`);
+        }
+
+        // ==================== TAB 4: KALENDER INTERAKTIF ====================
         let penanggalanKalender = new Date();
-        function initCalendar() { generateKalenderAplikasi(); }
-        
+        let tanggalTerpilihKalender = null;
+        const daftarBulanID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+        function initCalendar() {
+            generateKalenderAplikasi(0);
+        }
+
         function changeMonth(arah) {
             penanggalanKalender.setMonth(penanggalanKalender.getMonth() + arah);
-            generateKalenderAplikasi();
+            generateKalenderAplikasi(arah);
         }
 
-        function generateKalenderAplikasi() {
+        function resetToTodayCalendar() {
+            penanggalanKalender = new Date();
+            generateKalenderAplikasi(0);
+            showToast('Kalender kembali ke bulan ini');
+        }
+
+        function pilihTanggalKalender(tahun, bulan, hari) {
+            tanggalTerpilihKalender = { tahun, bulan, hari };
+            generateKalenderAplikasi(0, false);
+
+            const infoBox = document.getElementById('calSelectedInfo');
+            document.getElementById('calSelectedText').innerText = `${hari} ${daftarBulanID[bulan]} ${tahun}`;
+            infoBox.classList.remove('hidden');
+            gsap.fromTo(infoBox, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
+        }
+
+        function batalPilihTanggal() {
+            tanggalTerpilihKalender = null;
+            document.getElementById('calSelectedInfo').classList.add('hidden');
+            generateKalenderAplikasi(0, false);
+        }
+
+        function gunakanTanggalKalender(idInput, targetTab) {
+            if (!tanggalTerpilihKalender) return;
+            const { tahun, bulan, hari } = tanggalTerpilihKalender;
+            const bulanStr = String(bulan + 1).padStart(2, '0');
+            const hariStr = String(hari).padStart(2, '0');
+            document.getElementById(idInput).value = `${tahun}-${bulanStr}-${hariStr}`;
+
+            if (targetTab === 'hari') hitungSelisih(false);
+            if (targetTab === 'tanggal') eksekusiPenanggalan(false);
+
+            showToast(`${hariStr}/${bulanStr}/${tahun} diterapkan`);
+        }
+
+        function generateKalenderAplikasi(arah = 0, withStagger = true) {
             const tahun = penanggalanKalender.getFullYear();
             const bulan = penanggalanKalender.getMonth();
             const hariIniPenanda = new Date();
-            
-            const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-            document.getElementById('calMonthYear').innerText = `${daftarBulan[bulan]} ${tahun}`;
+
+            const labelBulan = document.getElementById('calMonthYear');
+            labelBulan.innerText = `${daftarBulanID[bulan]} ${tahun}`;
 
             const indexHariPertama = new Date(tahun, bulan, 1).getDay();
             const jumlahHariSebulan = new Date(tahun, bulan + 1, 0).getDate();
-            
             const areaGrid = document.getElementById('calendarGrid');
-            areaGrid.innerHTML = "";
 
-            // Blok kotak transparan untuk hari kosong awal bulan
-            for(let i = 0; i < indexHariPertama; i++) {
+            areaGrid.innerHTML = '';
+
+            for (let i = 0; i < indexHariPertama; i++) {
                 areaGrid.innerHTML += `<div></div>`;
             }
 
-            // Loop untuk merender tanggal angka sebulan penuh
-            for(let i = 1; i <= jumlahHariSebulan; i++) {
-                let statusHariIni = (i === hariIniPenanda.getDate() && bulan === hariIniPenanda.getMonth() && tahun === hariIniPenanda.getFullYear());
-                let penandaKhususKombinasi = (i === 19 && bulan === 5 && tahun === 2026) ? "bg-pink-500 text-white shadow-md transform scale-105" : "";
-                
-                let gayaKotak = statusHariIni 
-                    ? "bg-pink-600 dark:bg-blue-500 text-white shadow-md" 
-                    : "bg-white/40 dark:bg-gray-700/50 hover:bg-pink-100 dark:hover:bg-slate-600 border border-gray-200/40 dark:border-gray-600 text-gray-800 dark:text-gray-100";
-                
-                if(penandaKhususKombinasi) gayaKotak = penandaKhususKombinasi;
+            for (let i = 1; i <= jumlahHariSebulan; i++) {
+                const isToday = (
+                    i === hariIniPenanda.getDate() &&
+                    bulan === hariIniPenanda.getMonth() &&
+                    tahun === hariIniPenanda.getFullYear()
+                );
+                const isSelected = (
+                    tanggalTerpilihKalender &&
+                    tanggalTerpilihKalender.hari === i &&
+                    tanggalTerpilihKalender.bulan === bulan &&
+                    tanggalTerpilihKalender.tahun === tahun
+                );
 
-                areaGrid.innerHTML += `<div class="p-2.5 rounded-xl ${gayaKotak} transition-all duration-150 flex items-center justify-center cursor-pointer text-xs font-bold shadow-sm">${i}</div>`;
+                let inlineStyle = 'background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary);';
+                if (isToday && !isSelected) {
+                    inlineStyle = 'background-color: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);';
+                }
+                if (isSelected) {
+                    inlineStyle = 'background-color: var(--accent); border: 1px solid var(--accent); color: var(--accent-fg);';
+                }
+
+                areaGrid.innerHTML += `
+                    <button type="button" onclick="pilihTanggalKalender(${tahun}, ${bulan}, ${i})"
+                        style="${inlineStyle}"
+                        class="cal-cell py-2.5 rounded-xl transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer">
+                        ${i}
+                    </button>
+                `;
+            }
+
+            if (withStagger) {
+                gsap.fromTo('.cal-cell',
+                    { opacity: 0, x: arah * 14, scale: 0.92 },
+                    { opacity: 1, x: 0, scale: 1, duration: 0.28, stagger: 0.008, ease: 'power2.out' }
+                );
             }
         }
     </script>
