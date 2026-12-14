@@ -328,7 +328,7 @@
                     </div>
                     <div class="relative">
                         <span class="font-mono-num text-xs font-bold absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">Rp</span>
-                        <input type="number" id="harga" inputmode="numeric" oninput="hitungRefund(false)" class="field-input font-mono-num w-full rounded-xl py-3 pl-10 pr-4 text-sm font-semibold" placeholder="35000">
+                        <input type="number" id="harga" inputmode="numeric" min="1" oninput="hitungRefund(false)" class="field-input font-mono-num w-full rounded-xl py-3 pl-10 pr-4 text-sm font-semibold" placeholder="35000">
                     </div>
                 </div>
 
@@ -336,11 +336,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="sisaHari" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Sisa Masa Aktif (Hari)</label>
-                        <input type="number" id="sisaHari" inputmode="numeric" oninput="hitungRefund(false)" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold" placeholder="Contoh: 18">
+                        <input type="number" id="sisaHari" inputmode="numeric" min="0" oninput="hitungRefund(false)" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold" placeholder="Contoh: 18">
                     </div>
                     <div>
                         <label for="totalHari" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Durasi Total (Hari)</label>
-                        <input type="number" id="totalHari" inputmode="numeric" oninput="syncPresetHighlight(); hitungRefund(false);" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold" placeholder="Contoh: 25">
+                        <input type="number" id="totalHari" inputmode="numeric" min="1" oninput="syncPresetHighlight(); hitungRefund(false);" class="field-input font-mono-num w-full rounded-xl py-3 px-3.5 text-sm font-semibold" placeholder="Contoh: 25">
                     </div>
                 </div>
 
@@ -619,6 +619,7 @@
             }
 
             updateTabIndicator('calc', false);
+            setCopyButtonState(false);
 
             gsap.from('.gsap-entrance', {
                 y: 16,
@@ -722,13 +723,12 @@
             });
             activeBtn.style.color = 'var(--accent-fg)';
 
-            const props = {
+            gsap.to(indicator, {
                 x: activeBtn.offsetLeft - 4,
                 width: activeBtn.offsetWidth,
                 duration: animate ? 0.35 : 0,
                 ease: 'power3.out'
-            };
-            gsap.to(indicator, props);
+            });
         }
 
         function switchTab(tabName) {
@@ -753,7 +753,7 @@
 
         window.addEventListener('resize', () => updateTabIndicator(activeTab, false));
 
-        // ==================== KALKULATOR REFUND ====================
+        // ==================== KALKULATOR REFUND & VALIDASI KETAT ====================
         function formatRupiah(nominal) {
             return new Intl.NumberFormat('id-ID', {
                 style: 'currency',
@@ -810,59 +810,130 @@
             showToast('Form kalkulator direset');
         }
 
+        function setCopyButtonState(isValid) {
+            const btn = document.getElementById('btnCopyRincian');
+            const btnText = document.getElementById('btnCopyText');
+            if (!btn || !btnText) return;
+
+            if (isValid) {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+                btnText.innerText = 'Salin Rincian Chat';
+            } else {
+                btn.disabled = true;
+                btn.style.opacity = '0.45';
+                btn.style.cursor = 'not-allowed';
+                btnText.innerText = 'Salin Rincian (Input Belum Valid)';
+            }
+        }
+
+        function setInvalidState(badgeLabel, errorMessage, harga, sisa, total, nilaiFee, diskon, isManualClick) {
+            const badge = document.getElementById('statusBadge');
+            const rumusInfo = document.getElementById('contohHitungan');
+
+            badge.innerText = badgeLabel;
+            badge.style.color = badgeLabel === 'MENUNGGU INPUT' ? 'var(--text-muted)' : '#F87171';
+            badge.style.borderColor = badgeLabel === 'MENUNGGU INPUT' ? 'var(--border-subtle)' : 'rgba(248, 113, 113, 0.45)';
+
+            animateCounter('refund', 0, (val) => {
+                document.getElementById('hasilAngka').innerText = formatRupiah(Math.round(val));
+            });
+
+            document.getElementById('detailHarga').innerText = formatRupiah(Math.max(0, harga));
+            document.getElementById('detailDurasi').innerText = `${isNaN(sisa) ? 0 : sisa} / ${isNaN(total) ? 0 : total} hari (0%)`;
+            document.getElementById('detailFee').innerText = `${nilaiFee}×`;
+            document.getElementById('detailDiskon').innerText = `- Rp 0 (${diskon}%)`;
+
+            rumusInfo.innerText = errorMessage;
+            rumusInfo.style.color = badgeLabel === 'MENUNGGU INPUT' ? 'var(--text-muted)' : '#F87171';
+
+            lastRincianCopyText = '';
+            setCopyButtonState(false);
+
+            if (isManualClick) {
+                gsap.fromTo('#hasilCard', { x: -5 }, { x: 0, duration: 0.35, ease: 'elastic.out(1, 0.3)' });
+                showToast(errorMessage);
+            }
+        }
+
         function hitungRefund(isManualClick = false) {
             const hargaRaw = document.getElementById('harga').value;
-            const harga = parseFloat(hargaRaw) || 0;
-            const sisa = parseFloat(document.getElementById('sisaHari').value);
-            const total = parseFloat(document.getElementById('totalHari').value);
-            const diskon = Math.min(Math.max(parseFloat(document.getElementById('diskon').value) || 0, 0), 100);
+            const sisaRaw = document.getElementById('sisaHari').value;
+            const totalRaw = document.getElementById('totalHari').value;
 
-            document.getElementById('hargaPreview').innerText = formatRupiah(harga);
+            const harga = parseFloat(hargaRaw);
+            const sisa = parseFloat(sisaRaw);
+            const total = parseFloat(totalRaw);
+            const diskonRaw = parseFloat(document.getElementById('diskon').value);
+            const diskon = isNaN(diskonRaw) ? 0 : Math.min(Math.max(diskonRaw, 0), 100);
+
+            document.getElementById('hargaPreview').innerText = formatRupiah(!isNaN(harga) && harga > 0 ? harga : 0);
 
             const jenisFee = document.getElementById('feeSelect').value;
-            const nilaiFee = jenisFee === 'custom'
+            const feeRaw = jenisFee === 'custom'
                 ? parseFloat(document.getElementById('feeSlider').value)
                 : parseFloat(jenisFee);
+            const nilaiFee = isNaN(feeRaw) ? 0.4 : Math.min(Math.max(feeRaw, 0.1), 1.0);
 
-            const badge = document.getElementById('statusBadge');
-
-            if (harga <= 0 || isNaN(sisa) || sisa < 0 || isNaN(total) || total <= 0) {
-                badge.innerText = 'MENUNGGU INPUT';
-                badge.style.color = 'var(--text-muted)';
-                badge.style.borderColor = 'var(--border-subtle)';
-
-                animateCounter('refund', 0, (val) => {
-                    document.getElementById('hasilAngka').innerText = formatRupiah(Math.round(val));
-                });
-
-                document.getElementById('detailHarga').innerText = formatRupiah(harga);
-                document.getElementById('detailDurasi').innerText = `${isNaN(sisa) ? 0 : sisa} / ${isNaN(total) ? 0 : total} hari (0%)`;
-                document.getElementById('detailFee').innerText = `${nilaiFee}×`;
-                document.getElementById('detailDiskon').innerText = `- Rp 0 (${diskon}%)`;
-                document.getElementById('contohHitungan').innerText = 'Isi harga beli, sisa hari, dan durasi total untuk melihat rincian otomatis.';
-                lastRincianCopyText = '';
-
-                if (isManualClick) {
-                    gsap.fromTo('#hasilCard', { x: -5 }, { x: 0, duration: 0.35, ease: 'elastic.out(1, 0.3)' });
-                    showToast('Lengkapi Harga Beli, Sisa Hari & Durasi Total');
-                }
+            // 1. Cek kelengkapan input dasar
+            if (hargaRaw === '' || sisaRaw === '' || totalRaw === '' || isNaN(harga) || isNaN(sisa) || isNaN(total)) {
+                setInvalidState(
+                    'MENUNGGU INPUT',
+                    'Isi harga beli, sisa hari, dan durasi total untuk melihat rincian otomatis.',
+                    isNaN(harga) ? 0 : harga,
+                    sisa,
+                    total,
+                    nilaiFee,
+                    diskon,
+                    isManualClick
+                );
                 return;
             }
 
+            // 2. Tolak nilai negatif atau nol
+            if (harga <= 0 || total <= 0 || sisa < 0) {
+                setInvalidState(
+                    'INPUT TIDAK VALID',
+                    'Error: Harga beli & durasi total harus > 0, dan sisa hari tidak boleh minus.',
+                    harga,
+                    sisa,
+                    total,
+                    nilaiFee,
+                    diskon,
+                    isManualClick
+                );
+                return;
+            }
+
+            // 3. Blokir jika sisa masa aktif melebihi durasi total (contoh: 285 dari 75 hari)
+            if (sisa > total) {
+                setInvalidState(
+                    'SISA > TOTAL',
+                    `Error: Sisa masa aktif (${sisa} hari) tidak boleh melebihi durasi total (${total} hari).`,
+                    harga,
+                    sisa,
+                    total,
+                    nilaiFee,
+                    diskon,
+                    isManualClick
+                );
+                return;
+            }
+
+            // 4. Hitung dengan batas maksimal tidak pernah melebihi harga beli
             const nominalAwal = (harga * sisa / total) * nilaiFee;
             const potonganDiskon = nominalAwal * (diskon / 100);
-            const nominalAkhir = Math.max(0, Math.round(nominalAwal - potonganDiskon));
+            const nominalAkhir = Math.min(Math.max(0, Math.round(nominalAwal - potonganDiskon)), Math.round(harga));
             const persenSisa = Math.round((sisa / total) * 100);
 
-            if (sisa > total) {
-                badge.innerText = 'SISA > TOTAL';
-                badge.style.color = '#F87171';
-                badge.style.borderColor = 'rgba(248, 113, 113, 0.4)';
-            } else {
-                badge.innerText = 'TERHITUNG';
-                badge.style.color = '#34D399';
-                badge.style.borderColor = 'rgba(52, 211, 153, 0.4)';
-            }
+            const badge = document.getElementById('statusBadge');
+            const rumusInfo = document.getElementById('contohHitungan');
+
+            badge.innerText = 'TERHITUNG';
+            badge.style.color = '#34D399';
+            badge.style.borderColor = 'rgba(52, 211, 153, 0.4)';
+            rumusInfo.style.color = 'var(--text-muted)';
 
             animateCounter('refund', nominalAkhir, (val) => {
                 document.getElementById('hasilAngka').innerText = formatRupiah(Math.round(val));
@@ -876,7 +947,7 @@
             let rincianRumus = `${harga.toLocaleString('id-ID')} × ${sisa} ÷ ${total} × ${nilaiFee}`;
             if (diskon > 0) rincianRumus += ` − ${diskon}%`;
             rincianRumus += ` = ${formatRupiah(nominalAkhir)}`;
-            document.getElementById('contohHitungan').innerText = rincianRumus;
+            rumusInfo.innerText = rincianRumus;
 
             lastRincianCopyText = [
                 `*RINCIAN PERHITUNGAN REFUND*`,
@@ -887,15 +958,17 @@
                 `• *Total Refund: ${formatRupiah(nominalAkhir)}*`
             ].filter(Boolean).join('\n');
 
+            setCopyButtonState(true);
+
             if (isManualClick) {
                 gsap.fromTo('#hasilCard', { scale: 0.985 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
-                showToast('Perhitungan refund diperbarui');
+                showToast('Perhitungan refund valid & diperbarui');
             }
         }
 
         function salinRincianRefund() {
             if (!lastRincianCopyText) {
-                showToast('Isi data refund terlebih dahulu sebelum menyalin');
+                showToast('Perbaiki input yang tidak valid terlebih dahulu');
                 return;
             }
             navigator.clipboard.writeText(lastRincianCopyText).then(() => {
@@ -905,7 +978,7 @@
                 gsap.fromTo(btn, { scale: 0.96 }, { scale: 1, duration: 0.25, ease: 'back.out(2)' });
                 showToast('Rincian refund disalin ke clipboard');
                 setTimeout(() => {
-                    btnText.innerText = 'Salin Rincian Chat';
+                    if (lastRincianCopyText) btnText.innerText = 'Salin Rincian Chat';
                 }, 1800);
             });
         }
@@ -989,7 +1062,12 @@
             document.getElementById('sisaHari').value = jumlahHari;
             switchTab('calc');
             hitungRefund(true);
-            showToast(`${jumlahHari} hari dimasukkan ke Sisa Masa Aktif`);
+            const totalVal = parseFloat(document.getElementById('totalHari').value);
+            if (!isNaN(totalVal) && totalVal > 0 && jumlahHari > totalVal) {
+                showToast(`Peringatan: ${jumlahHari} hari melebihi Durasi Total (${totalVal} hari)`);
+            } else {
+                showToast(`${jumlahHari} hari dimasukkan ke Sisa Masa Aktif`);
+            }
         }
 
         // ==================== TAB 4: KALENDER INTERAKTIF ====================
